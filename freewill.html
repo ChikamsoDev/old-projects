@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Will & Consciousness</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --surface: #141418;
+    --border: #2a2a35;
+    --text: #e8e4da;
+    --muted: #6e6b62;
+    --accent-gold: #c9a84c;
+    --accent-teal: #4cbfc9;
+    --accent-rose: #c94c7a;
+    --accent-violet: #8a4cc9;
+    --accent-green: #4cc97a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: -20%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, rgba(138,76,201,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -20%;
+    right: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(ellipse, rgba(76,191,201,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+
+  header { text-align: center; margin-bottom: 3rem; animation: fadeDown 0.8s ease both; }
+
+  .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent-gold);
+  }
+
+  .subtitle {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-top: 0.75rem;
+  }
+
+  /* Axis diagram */
+  .axis-wrap {
+    position: relative;
+    margin: 0 auto 2.5rem;
+    width: 100%;
+    max-width: 480px;
+    height: 220px;
+    animation: fadeIn 1s ease 0.3s both;
+  }
+
+  .axis-label {
+    position: absolute;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .axis-label.top    { top: 0;   left: 50%; transform: translateX(-50%); }
+  .axis-label.bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
+  .axis-label.left   { left: 0;  top: 50%;  transform: translateY(-50%); }
+  .axis-label.right  { right: 0; top: 50%;  transform: translateY(-50%); }
+
+  svg.axes {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    overflow: visible;
+  }
+
+  .dot {
+    cursor: pointer;
+    transition: r 0.2s, opacity 0.2s;
+  }
+  .dot:hover { opacity: 0.85; }
+
+  .dot-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    fill: var(--text);
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  /* Cards */
+  .section-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem 1.25rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+    animation: fadeUp 0.7s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-color, var(--accent-gold));
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover {
+    border-color: var(--card-color, var(--accent-gold));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card.active {
+    border-color: var(--card-color, var(--accent-gold));
+    box-shadow: 0 0 0 1px var(--card-color, var(--accent-gold)), 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  .card-tag {
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--card-color, var(--accent-gold));
+    margin-bottom: 0.5rem;
+  }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .card-short {
+    font-size: 0.68rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Detail panel */
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .detail-panel.visible { display: block; }
+
+  .detail-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .detail-header-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+  }
+
+  .detail-header-tag {
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .detail-body {
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 560px) { .detail-body { grid-template-columns: 1fr; } }
+
+  .detail-section h4 {
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .detail-section p, .detail-section li {
+    font-size: 0.72rem;
+    line-height: 1.75;
+    color: #b5b0a6;
+  }
+
+  .detail-section ul { list-style: none; padding: 0; }
+  .detail-section li::before { content: '— '; color: var(--muted); }
+
+  .thinkers-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+  }
+
+  .thinker-chip {
+    font-size: 0.6rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .close-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+    font-family: 'DM Mono', monospace;
+    padding: 0 0.25rem;
+  }
+  .close-btn:hover { color: var(--text); }
+
+  /* Tension map */
+  .tensions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.7s ease 0.4s both;
+  }
+
+  .tension-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.65rem;
+  }
+
+  .tension-side {
+    flex: 1;
+    text-align: right;
+    color: var(--text);
+    opacity: 0.8;
+  }
+  .tension-side.right { text-align: left; }
+
+  .tension-bar {
+    flex: 2;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--left-color), var(--right-color));
+    position: relative;
+  }
+
+  .tension-label {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(12px);  } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.12s; }
+  .card:nth-child(3) { animation-delay: 0.19s; }
+  .card:nth-child(4) { animation-delay: 0.26s; }
+  .card:nth-child(5) { animation-delay: 0.33s; }
+  .card:nth-child(6) { animation-delay: 0.40s; }
+
+  .hint {
+    text-align: center;
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="eyebrow">A philosophical map</div>
+    <h1>Free Will &amp; <em>Consciousness</em></h1>
+    <div class="subtitle">Click any school to explore its core claims, key tensions, and thinkers</div>
+  </header>
+
+  <!-- Axis diagram -->
+  <div class="axis-wrap">
+    <div class="axis-label top">Determinism</div>
+    <div class="axis-label bottom">Indeterminism</div>
+    <div class="axis-label left">Physicalist</div>
+    <div class="axis-label right">Non-physicalist</div>
+    <svg class="axes" viewBox="0 0 480 220">
+      <!-- axes -->
+      <line x1="240" y1="20" x2="240" y2="200" stroke="#2a2a35" stroke-width="1"/>
+      <line x1="20"  y1="110" x2="460" y2="110" stroke="#2a2a35" stroke-width="1"/>
+      <!-- dots -->
+      <!-- Hard Det -->
+      <circle class="dot" cx="180" cy="45"  r="7" fill="#c94c7a"   data-id="hard-det"     onclick="activateDot('hard-det')"/>
+      <text class="dot-label" x="193" y="49">Hard Determinism</text>
+      <!-- Compatibilism -->
+      <circle class="dot" cx="200" cy="90"  r="7" fill="#c9a84c"   data-id="compat"       onclick="activateDot('compat')"/>
+      <text class="dot-label" x="213" y="94">Compatibilism</text>
+      <!-- Libertarian FW -->
+      <circle class="dot" cx="340" cy="155" r="7" fill="#8a4cc9"   data-id="lib-fw"       onclick="activateDot('lib-fw')"/>
+      <text class="dot-label" x="353" y="159">Libertarian FW</text>
+      <!-- Physicalism -->
+      <circle class="dot" cx="130" cy="105" r="7" fill="#4cbfc9"   data-id="physicalism"  onclick="activateDot('physicalism')"/>
+      <text class="dot-label" x="143" y="109">Physicalism</text>
+      <!-- Dualism -->
+      <circle class="dot" cx="370" cy="105" r="7" fill="#4cc97a"   data-id="dualism"      onclick="activateDot('dualism')"/>
+      <text class="dot-label" x="383" y="109">Dualism</text>
+      <!-- Panpsychism -->
+      <circle class="dot" cx="310" cy="80"  r="7" fill="#c9a84c"   data-id="panpsychism"  onclick="activateDot('panpsychism')"/>
+      <text class="dot-label" x="323" y="84">Panpsychism</text>
+    </svg>
+  </div>
+
+  <p class="hint">↓ Explore the schools below — click to open full detail</p>
+
+  <!-- FREE WILL SECTION -->
+  <div class="section-title">Free Will</div>
+  <div class="cards" id="cards-fw">
+
+    <div class="card" id="card-hard-det" style="--card-color: #c94c7a" onclick="toggle('hard-det')">
+      <div class="card-tag">Hard Determinism</div>
+      <div class="card-name">No escape from causation</div>
+      <div class="card-short">Every event, including every human choice, is the inevitable result of prior causes. Free will is an illusion.</div>
+    </div>
+
+    <div class="card" id="card-compat" style="--card-color: #c9a84c" onclick="toggle('compat')">
+      <div class="card-tag">Compatibilism</div>
+      <div class="card-name">Free will &amp; determinism coexist</div>
+      <div class="card-short">Freedom doesn't mean escaping causation — it means acting from your own desires without external compulsion.</div>
+    </div>
+
+    <div class="card" id="card-lib-fw" style="--card-color: #8a4cc9" onclick="toggle('lib-fw')">
+      <div class="card-tag">Libertarian Free Will</div>
+      <div class="card-name">Genuine open alternatives</div>
+      <div class="card-short">We truly could have done otherwise. The self is a genuine cause that escapes the causal chain of physics.</div>
+    </div>
+
+  </div>
+
+  <!-- CONSCIOUSNESS SECTION -->
+  <div class="section-title">Consciousness</div>
+  <div class="cards" id="cards-con">
+
+    <div class="card" id="card-physicalism" style="--card-color: #4cbfc9" onclick="toggle('physicalism')">
+      <div class="card-tag">Physicalism</div>
+      <div class="card-name">Mind is just brain</div>
+      <div class="card-short">Consciousness is entirely reducible to physical processes. There is nothing "extra" beyond neurons firing.</div>
+    </div>
+
+    <div class="card" id="card-dualism" style="--card-color: #4cc97a" onclick="toggle('dualism')">
+      <div class="card-tag">Dualism</div>
+      <div class="card-name">Mind &amp; matter are distinct</div>
+      <div class="card-short">The mental and physical are fundamentally different substances or properties. The mind can't be fully explained by the body.</div>
+    </div>
+
+    <div class="card" id="card-panpsychism" style="--card-color: #c9a84c" onclick="toggle('panpsychism')">
+      <div class="card-tag">Panpsychism</div>
+      <div class="card-name">Consciousness all the way down</div>
+      <div class="card-short">Consciousness is a fundamental feature of reality itself — not something that "emerges" from non-conscious matter.</div>
+    </div>
+
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <span class="detail-header-name" id="dp-name"></span>
+      <span class="detail-header-tag" id="dp-tag"></span>
+      <button class="close-btn" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <h4>Core claim</h4>
+        <p id="dp-claim"></p>
+      </div>
+      <div class="detail-section">
+        <h4>Strongest argument for</h4>
+        <p id="dp-for"></p>
+      </div>
+      <div class="detail-section">
+        <h4>Hardest objection</h4>
+        <p id="dp-against"></p>
+      </div>
+      <div class="detail-section">
+        <h4>Key thinkers</h4>
+        <div class="thinkers-list" id="dp-thinkers"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TENSIONS -->
+  <div class="section-title">Key tensions in the field</div>
+  <div class="tensions">
+    <div class="tension-row">
+      <div class="tension-side">Causal closure of physics</div>
+      <div class="tension-bar" style="--left-color:#4cbfc9; --right-color:#8a4cc9">
+        <div class="tension-label">vs</div>
+      </div>
+      <div class="tension-side right">Genuine agency</div>
+    </div>
+    <div class="tension-row">
+      <div class="tension-side">Moral responsibility</div>
+      <div class="tension-bar" style="--left-color:#c9a84c; --right-color:#c94c7a">
+        <div class="tension-label">vs</div>
+      </div>
+      <div class="tension-side right">No-fault determinism</div>
+    </div>
+    <div class="tension-row">
+      <div class="tension-side">The "easy" problems</div>
+      <div class="tension-bar" style="--left-color:#4cc97a; --right-color:#c9a84c">
+        <div class="tension-label">vs</div>
+      </div>
+      <div class="tension-side right">The hard problem</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const data = {
+  'hard-det': {
+    name: 'Hard Determinism',
+    tag: 'Free Will',
+    color: '#c94c7a',
+    claim: 'Every event in the universe, including every human decision, is the inevitable consequence of prior causes operating under physical laws. "You" could not have chosen otherwise — the choice was fixed from the Big Bang onward.',
+    for: 'Science paints a picture of a fully causal universe. Neuroscience shows decisions can be predicted from brain activity before subjects are aware of "choosing." The intuition of free will may simply be a confabulation.',
+    against: 'It makes moral responsibility incoherent. If the murderer couldn\'t have done otherwise, punishment seems merely barbaric. It also struggles to explain why our experience of deliberation feels so real and causally potent.',
+    thinkers: ['Laplace', 'Spinoza', 'Baron d\'Holbach', 'Derk Pereboom', 'Saul Smilansky']
+  },
+  'compat': {
+    name: 'Compatibilism',
+    tag: 'Free Will',
+    color: '#c9a84c',
+    claim: 'Free will and determinism are not in conflict. Freedom means acting from your own reasons, values, and desires — without coercion or compulsion — even if those desires are themselves causally determined. What matters is the right kind of cause.',
+    for: 'It preserves the intuitions we care about most: moral praise, blame, and responsibility. It also aligns with how we actually use the concept of freedom in everyday life and law.',
+    against: 'Critics say it changes the subject. If your deepest desires were fixed by prior causes, in what meaningful sense are they truly "yours"? This is the "manipulation argument" — a person whose values were implanted by a neuroscientist seems unfree even on compatibilist terms.',
+    thinkers: ['Hume', 'Kant', 'Frankfurt', 'Dennett', 'Wolf']
+  },
+  'lib-fw': {
+    name: 'Libertarian Free Will',
+    tag: 'Free Will',
+    color: '#8a4cc9',
+    claim: 'Genuine free will requires that we truly could have done otherwise in exactly the same circumstances. This requires agent causation — the self as a genuine, irreducible cause — or quantum indeterminacy that breaks the deterministic chain.',
+    for: 'It matches our deepest moral intuitions. When we deliberate, it genuinely feels as though the future is open. It grounds real responsibility and the dignity of persons.',
+    against: 'If the will is not determined by prior reasons, it seems random — not free. Quantum randomness doesn\'t help: a random neural event is no more "you" than a determined one. This is the "luck objection."',
+    thinkers: ['Kant', 'Reid', 'William James', 'Robert Kane', 'Timothy O\'Connor']
+  },
+  'physicalism': {
+    name: 'Physicalism',
+    tag: 'Consciousness',
+    color: '#4cbfc9',
+    claim: 'Everything that exists is physical, or supervenes on the physical. Consciousness is either identical to brain states (identity theory), or functional patterns implemented in the brain (functionalism). There is no ghost in the machine.',
+    for: 'It has the full weight of science behind it. Every mental change correlates with a physical change. No other substance has ever been detected. Parsimony strongly favors one-substance ontology.',
+    against: 'The hard problem: even a complete physical description of the brain seems to leave out the "what it\'s like" — the redness of red, the painfulness of pain. This explanatory gap seems unbridgeable by any functional account.',
+    thinkers: ['Hobbes', 'Dennett', 'Churchland', 'Smart', 'Lewis']
+  },
+  'dualism': {
+    name: 'Dualism',
+    tag: 'Consciousness',
+    color: '#4cc97a',
+    claim: 'Mind and matter are fundamentally distinct. In property dualism, the physical brain has non-physical mental properties that are not reducible to physics. In substance dualism, the mind is a wholly separate thing from the body.',
+    for: 'Takes the hard problem seriously. Phenomenal experience has features — subjectivity, qualia, intentionality — that seem to resist any purely third-person scientific description.',
+    against: 'How does the non-physical mind causally interact with the physical brain? This "interaction problem" plagued Descartes and remains unanswered. It also faces the charge of being unscientific or explanatorily idle.',
+    thinkers: ['Descartes', 'Chalmers', 'Jackson', 'Nagel', 'Swinburne']
+  },
+  'panpsychism': {
+    name: 'Panpsychism',
+    tag: 'Consciousness',
+    color: '#c9a84c',
+    claim: 'Consciousness or proto-conscious properties are fundamental and ubiquitous features of reality — present at the level of fundamental particles. Complex human consciousness is not "generated" by non-conscious matter; it is a combination of simpler forms of experience.',
+    for: 'Sidesteps the hard problem by refusing to derive consciousness from non-consciousness. Also avoids the interaction problem of dualism by keeping everything within one ontological category.',
+    against: 'The "combination problem": how do micro-experiences of electrons combine to form the rich, unified experience of a human mind? This may be as hard as the original hard problem it aimed to solve.',
+    thinkers: ['Leibniz', 'Whitehead', 'Goff', 'Strawson', 'Chalmers (sympathetic)']
+  }
+};
+
+let activeId = null;
+
+function toggle(id) {
+  if (activeId === id) {
+    closeDetail();
+  } else {
+    openDetail(id);
+  }
+}
+
+function openDetail(id) {
+  if (activeId) {
+    document.getElementById('card-' + activeId).classList.remove('active');
+  }
+  activeId = id;
+  const d = data[id];
+  document.getElementById('dp-name').textContent = d.name;
+  document.getElementById('dp-tag').textContent = d.tag;
+  document.getElementById('dp-tag').style.color = d.color;
+  document.getElementById('dp-claim').textContent = d.claim;
+  document.getElementById('dp-for').textContent = d.for;
+  document.getElementById('dp-against').textContent = d.against;
+  const tDiv = document.getElementById('dp-thinkers');
+  tDiv.innerHTML = '';
+  d.thinkers.forEach(t => {
+    const chip = document.createElement('span');
+    chip.className = 'thinker-chip';
+    chip.textContent = t;
+    tDiv.appendChild(chip);
+  });
+  const panel = document.getElementById('detail-panel');
+  panel.style.setProperty('border-color', d.color);
+  panel.classList.add('visible');
+  document.getElementById('card-' + id).classList.add('active');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeDetail() {
+  if (activeId) {
+    document.getElementById('card-' + activeId).classList.remove('active');
+    activeId = null;
+  }
+  document.getElementById('detail-panel').classList.remove('visible');
+}
+
+function activateDot(id) {
+  toggle(id);
+}
+</script>
+</body>
+</html>

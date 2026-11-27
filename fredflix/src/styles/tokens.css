@@ -1,0 +1,27 @@
+:root {
+  --color-ink-950: #060a12;
+  --color-ink-900: #0b1423;
+  --color-ink-800: #13233a;
+  --color-ink-700: #1f3454;
+  --color-ink-100: #e8edf6;
+  --color-ink-50: #f5f8fc;
+
+  --color-accent-500: #ff7043;
+  --color-accent-400: #ff9b73;
+  --color-signal-500: #1ec8b0;
+  --color-signal-300: #77edd8;
+
+  --color-danger-500: #f05454;
+  --color-warning-500: #f4b240;
+
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.22);
+  --shadow-deep: 0 18px 60px rgba(0, 0, 0, 0.45);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --font-display: 'Bebas Neue', 'Segoe UI', sans-serif;
+  --font-body: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --container-width: min(1240px, calc(100vw - 2.5rem));
+}
